@@ -40,7 +40,7 @@ a { text-decoration: none; }
 .destination-body p { color: var(--muted); }
 .card-meta { color: var(--muted); font-size: .86rem; }
 .image-wrap { position: relative; }
-.favorite-button { width: 40px; height: 40px; border: 0; border-radius: 50%; color: var(--navy); background: white; box-shadow: 0 3px 12px #0002; font-size: 1.25rem; }
+.favorite-button { display: grid; place-items: center; width: 40px; height: 40px; border: 0; border-radius: 50%; color: var(--navy); background: white; box-shadow: 0 3px 12px #0002; font-size: 1.25rem; text-decoration: none; }
 .image-wrap .favorite-button { position: absolute; right: 14px; top: 14px; }
 .favorite-button.is-favorite { color: #d74461; }
 .search-panel { padding: 22px; background: white; border: 1px solid #e4edf1; border-radius: 16px; }

@@ -15,6 +15,7 @@ CREATE TABLE users (
     full_name VARCHAR(100) NOT NULL,
     email VARCHAR(150) NOT NULL UNIQUE,
     password_hash VARCHAR(255) NOT NULL,
+    role VARCHAR(20) NOT NULL DEFAULT 'user',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -169,3 +170,6 @@ VALUES
 (1, 1, '2027-05-10', '2027-05-15', 'confirmed'),
 (2, 2, '2027-06-01', '2027-06-05', 'pending'),
 (3, 3, '2027-07-12', '2027-07-18', 'confirmed');
+-- Milestone 4: promote a trusted account to administrator manually after registration.
+-- Replace the email address with the account you control, then execute this statement:
+-- UPDATE users SET role = 'admin' WHERE email = 'your-admin-email@example.com';

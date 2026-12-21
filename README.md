@@ -1,106 +1,101 @@
 # TravelExplore
 
-TravelExplore is a responsive single-page application (SPA) for discovering travel destinations, reading travel guides, and saving favorite places. This project milestone focuses on the static frontend, required folder structure, project documentation, and a draft database ERD.
-
-## Current status
-
-The frontend is implemented as a demo. The PHP backend and MySQL database are **not implemented or connected yet**. Login and registration are demo forms. Favorites are stored in the current browser using `localStorage`.
+TravelExplore is a responsive single-page travel application for discovering destinations, reading travel guides, saving favorite places, and exploring trip information.
 
 ## Technology stack
 
-- Frontend: HTML5, CSS3, JavaScript, jQuery, Bootstrap 5
-- Planned backend: PHP with FlightPHP, PDO, and MySQL
-- Local development: VS Code Live Server or XAMPP
+- **Frontend:** HTML5, CSS3, JavaScript, jQuery, Bootstrap 5
+- **Backend:** PHP 8+, FlightPHP 3, PDO
+- **Database:** MySQL / MariaDB
+- **API documentation:** OpenAPI 3.0.3 and Swagger UI
+- **Local environment:** XAMPP and Composer
 
-## Folder structure
+## Project structure
 
 ```text
-TravelExplore-corrected/
-├── .agents/
-│   └── skills/
-│       └── update-ai-log/
-│           └── SKILL.md
-├── .github/
-│   └── agents/
-│       ├── frontend.agent.md
-│       ├── backend.agent.md
-│       └── reviewer.agent.md
+TravelExplore/
 ├── backend/
-│   ├── config/
-│   ├── dao/
+│   ├── config/              # Database and private API configuration
+│   ├── dao/                  # Prepared-statement database access classes
+│   ├── docs/openapi.yaml     # OpenAPI specification
 │   ├── logs/
 │   ├── middleware/
-│   ├── routes/
-│   └── services/
+│   ├── public/               # FlightPHP front controller and Swagger page
+│   ├── routes/               # REST API routes
+│   ├── services/             # Business logic and external API integration
+│   ├── vendor/               # Composer dependencies (generated)
+│   ├── composer.json
+│   └── composer.lock
 ├── docs/
 │   ├── AI_LOG.md
-│   ├── API_PLAN.md
 │   ├── ERD.md
 │   ├── ERD.png
-│   ├── PROJECT_OVERVIEW.md
-│   ├── SETUP.md
-│   └── TESTING_CHECKLIST.md
-├── frontend/
-│   ├── assets/
-│   │   └── images/
-│   ├── css/
-│   │   └── style.css
-│   ├── js/
-│   │   ├── app.js
-│   │   └── router.js
-│   ├── static/
-│   │   └── index.html
-│   └── views/
-│       ├── about.html
-│       ├── dashboard.html
-│       ├── destination-details.html
-│       ├── destinations.html
-│       ├── favorites.html
-│       ├── home.html
-│       ├── login.html
-│       ├── profile.html
-│       ├── register.html
-│       └── travel-guides.html
-├── .gitignore
-├── AGENTS.md
-└── README.md
+│   ├── MILESTONE_3.md
+│   ├── MILESTONE_4.md
+│   └── travel_explore.sql
+└── frontend/
+    ├── css/
+    ├── js/
+    ├── static/
+    ├── views/
+    └── assets/
 ```
 
-## Pages and features
+## Database entities
 
-- Home page with featured destinations
-- Destination list with text search and category filtering
-- Destination detail views
-- Travel guides
-- About page
-- Favorites stored in browser `localStorage`
-- Demo login and registration forms
-- Profile and dashboard placeholder pages
-- Responsive layout using Bootstrap 5
-- Planned weather API integration point on the destination details view
+The existing database schema is retained and contains six entities:
 
-## SPA navigation
+1. `users`
+2. `destinations`
+3. `guides`
+4. `favorites`
+5. `reviews`
+6. `bookings`
 
-`frontend/static/index.html` is the application shell. `frontend/js/router.js` reads the URL hash and loads the matching HTML template from `frontend/views/` into the `#app` element without a full page reload. `frontend/js/app.js` contains demonstration destination data and frontend interactions.
+The six existing entities and their data are retained. Milestone 4 adds a `role` column to older `users` tables only when it is missing; existing rows are preserved. See `docs/travel_explore.sql` and `docs/ERD.md`.
 
-## Database design
+## Milestone 3 implementation
 
-The proposed ERD includes six entities: `users`, `destinations`, `guides`, `favorites`, `reviews`, and `bookings`. Read [`docs/ERD.md`](docs/ERD.md) or view [`docs/ERD.png`](docs/ERD.png). This is a draft for a future milestone; the database is not connected.
+- A service class provides business logic and validation for each database entity.
+- FlightPHP exposes collection and individual-record CRUD endpoints for all six entities.
+- The API supports `GET`, `POST`, `PUT`, `PATCH`, and `DELETE`.
+- Database operations remain in the DAO layer and use PDO prepared statements.
+- API responses are JSON and use HTTP status codes including 200, 201, 400, 401, 403, 404, and 500.
+- OpenAPI documentation is available through Swagger UI.
+- `WeatherService` calls WeatherAPI.com from the backend. The destination details page requests weather from the backend endpoint; the external API key is not exposed in frontend JavaScript.
 
-## Documentation
+## Setup
 
-- [`AGENTS.md`](AGENTS.md) — project rules for AI coding assistants
-- [`docs/PROJECT_OVERVIEW.md`](docs/PROJECT_OVERVIEW.md) — goals, scope, current features, and limitations
-- [`docs/SETUP.md`](docs/SETUP.md) — local setup and troubleshooting
-- [`docs/API_PLAN.md`](docs/API_PLAN.md) — proposed endpoints and backend layer responsibilities
-- [`docs/ERD.md`](docs/ERD.md) and [`docs/ERD.png`](docs/ERD.png) — database entities and relationships
-- [`docs/TESTING_CHECKLIST.md`](docs/TESTING_CHECKLIST.md) — manual test plan
-- [`docs/AI_LOG.md`](docs/AI_LOG.md) — AI assistance log to review and maintain honestly
+Follow the complete instructions in [`docs/MILESTONE_3.md`](docs/MILESTONE_3.md).
 
-## Known limitations
+Quick start:
 
-- Authentication is not real; demo forms do not create accounts or send credentials to a server.
-- Favorites are stored locally and are not synchronized between devices.
-- Destination and guide data are hard-coded demo content.
-- Weather API integration is planned but not connected.
-- The backend and MySQL database folders are prepared for a later milestone.
+1. Start Apache and MySQL in XAMPP.
+2. Import `docs/travel_explore.sql` into phpMyAdmin if the database has not already been imported.
+3. Configure `backend/config/config.php` using `backend/config/config.example.php` as a guide.
+4. From the `backend` directory, run `composer install`.
+5. Start the API:
+   ```powershell
+   php -S localhost:8000 -t public public/index.php
+   ```
+6. Open Swagger UI at `http://localhost:8000/swagger.html`.
+
+## Security and configuration notes
+
+- `backend/config/config.php` is ignored by Git. Do not commit database passwords, API keys, or private tokens.
+- The backend issues signed HS256 JWT Bearer tokens from the login endpoint. Keep `jwt_secret` private and use a random value of at least 32 characters.
+- New registrations receive the `user` role. Administrators can manage all resources; regular users can manage only their own favorites, reviews, and bookings.
+- The backend adds the `role` column to an older `users` table if it is missing, assigning existing accounts the default `user` role without deleting data.
+- WeatherAPI.com credentials are stored only in backend configuration.
+- Swagger UI loads its visual assets from the Swagger UI CDN, so an internet connection is needed to display the interactive documentation page.
+
+## Frontend notes
+
+The existing frontend views and navigation are preserved. The destination details view now displays current weather through the backend weather endpoint. The frontend-to-backend relative URL is designed for serving the project through XAMPP Apache from the `htdocs` directory. The API itself can also be started separately using PHP's built-in development server for API and Swagger testing.
+
+
+## Milestone 4 – Authentication and Connected Frontend
+
+See [docs/MILESTONE_4.md](docs/MILESTONE_4.md) for the authentication, authorization, middleware, logging, frontend integration, and administrator setup instructions.
+
+The backend issues signed JWT Bearer tokens from `POST /api/v1/auth/login`. New registrations are regular users. To promote an account to administrator, follow the SQL instruction in `docs/MILESTONE_4.md`. The frontend API base defaults to `http://localhost:8000/api/v1`; it can be overridden by setting `window.TRAVEL_EXPLORE_API_BASE` before loading `app.js`.
