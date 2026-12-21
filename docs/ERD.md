@@ -1,6 +1,6 @@
 # TravelExplore — Entity Relationship Diagram (ERD)
 
-This ERD is a **database draft** for a future backend milestone. The database is not connected to the current frontend.
+This document describes the existing schema in `travel_explore.sql`. The Milestone 3 implementation uses these six tables without changing their columns.
 
 - **PK** means Primary Key.
 - **FK** means Foreign Key.
@@ -18,11 +18,10 @@ erDiagram
 
     USERS {
         int user_id PK
-        varchar name
+        varchar full_name
         varchar email UK
         varchar password_hash
-        varchar role
-        datetime created_at
+        timestamp created_at
     }
     DESTINATIONS {
         int destination_id PK
@@ -30,21 +29,20 @@ erDiagram
         varchar country
         varchar category
         text description
-        varchar image_url
+        decimal estimated_budget
     }
     GUIDES {
         int guide_id PK
         int author_id FK
         varchar title
-        varchar category
         text content
-        datetime created_at
+        timestamp created_at
     }
     FAVORITES {
         int favorite_id PK
         int user_id FK
         int destination_id FK
-        datetime created_at
+        timestamp created_at
     }
     REVIEWS {
         int review_id PK
@@ -52,26 +50,26 @@ erDiagram
         int destination_id FK
         int rating
         text comment
-        datetime created_at
+        timestamp created_at
     }
     BOOKINGS {
         int booking_id PK
         int user_id FK
         int destination_id FK
-        date travel_date
+        date start_date
+        date end_date
         varchar status
-        datetime created_at
     }
 ```
 
 ## Entities
 
-1. **USERS** — registered users and their role. `email` should be unique; `password_hash` stores a secure hash, never a plain-text password.
-2. **DESTINATIONS** — destinations displayed in the application.
-3. **GUIDES** — travel guides. `author_id` references the user who authored a guide.
-4. **FAVORITES** — a linking entity between users and destinations.
-5. **REVIEWS** — user ratings and comments for destinations. `rating` should be constrained to the range 1–5.
-6. **BOOKINGS** — planned trips or bookings created by users.
+1. **USERS** — registered user records. `email` is unique and `password_hash` stores a password hash, never a plain-text password.
+2. **DESTINATIONS** — travel destinations and their estimated budget.
+3. **GUIDES** — travel guides. `author_id` references `users.user_id`.
+4. **FAVORITES** — links users to saved destinations. A unique constraint prevents a user from saving the same destination twice.
+5. **REVIEWS** — user ratings and comments for destinations. The database constraint limits `rating` to 1–5.
+6. **BOOKINGS** — user trip bookings with start date, end date, and status.
 
 ## Relationships
 
@@ -81,15 +79,14 @@ erDiagram
 - One user can create many bookings; a destination can be associated with many bookings.
 - `FAVORITES` resolves the many-to-many relationship between users and destinations.
 
-## Recommended constraints
+## Database constraints
 
-- Add a unique constraint to `FAVORITES(user_id, destination_id)` so a user cannot save the same destination twice.
-- Use foreign keys for every listed FK.
-- Require `REVIEWS.rating` to be between 1 and 5.
-- Use suitable status values for `BOOKINGS.status`.
-- Store timestamps consistently, preferably in UTC.
-
+- `users.email` is unique.
+- Foreign keys reference the users and destinations tables with `ON DELETE CASCADE`.
+- `favorites(user_id, destination_id)` is unique.
+- `reviews.rating` is constrained to the range 1–5.
+- The service layer additionally validates booking date order and allowed booking statuses (`pending`, `confirmed`, `cancelled`).
 
 ## Diagram image
 
-A rendered diagram is available in [`ERD.png`](ERD.png) for use in reports and presentations.
+`ERD.png` is retained from the earlier milestone as a visual reference. This Markdown diagram and `travel_explore.sql` are the authoritative source for the exact implemented columns.

@@ -1,0 +1,9 @@
+Options -MultiViews
+RewriteEngine On
+
+# Serve existing files directly; send API and documentation routes to FlightPHP.
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
+
+RewriteRule ^ index.php [QSA,L]

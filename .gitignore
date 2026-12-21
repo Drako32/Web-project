@@ -13,6 +13,7 @@ backend/logs/*
 
 # Dependencies and generated files
 vendor/
+/backend/vendor/
 node_modules/
 .DS_Store
 Thumbs.db
